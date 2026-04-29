@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Flujo de Trabajo — Permisos de Construcción con Firma Digital | GAD Municipal de Cañar" />
+  <title>GAD Cañar — Flujo de Actores y Firmas Digitales</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="workflow.css" />
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="bg-glow bg-glow--1"></div>
+  <div class="bg-glow bg-glow--2"></div>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header__brand">
+      <div class="header__logo">
+        <svg width="38" height="38" viewBox="0 0 40 40" fill="none">
+          <rect width="40" height="40" rx="10" fill="url(#lg)"/>
+          <path d="M12 28V16l8-6 8 6v12H22v-6h-4v6H12z" fill="#fff" opacity=".95"/>
+          <defs><linearGradient id="lg" x1="0" y1="0" x2="40" y2="40"><stop stop-color="#6366f1"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs>
+        </svg>
+      </div>
+      <div>
+        <h1 class="header__title">GAD Municipal de Cañar</h1>
+        <p class="header__subtitle">Flujo de Permisos de Construcción — Firma Digital en Cada Etapa</p>
+      </div>
+    </div>
+    <div class="header__nav">
+      <a href="index.html" class="nav-link">← Verificador de Documentos</a>
+      <span class="badge badge--blockchain"><span class="badge__dot"></span>Todas las firmas son digitales</span>
+    </div>
+  </header>
+
+  <!-- CONTROLS -->
+  <div class="controls">
+    <button class="btn btn--primary" id="btnSimulate">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5,3 19,12 5,21"/></svg>
+      Simular Flujo Completo
+    </button>
+    <button class="btn btn--outline hidden" id="btnReset">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1,4 1,10 7,10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+      Reiniciar
+    </button>
+    <div class="controls__scenario">
+      <label class="controls__label">Escenario:</label>
+      <select id="scenario" class="controls__select">
+        <option value="approved">✅ Aprobación completa</option>
+        <option value="incomplete">📋 Documentación incompleta</option>
+        <option value="tech-rejected">🔧 Rechazo técnico</option>
+        <option value="director-rejected">❌ Rechazo del Director</option>
+      </select>
+    </div>
+    <span class="controls__timer hidden" id="timer">0.0s</span>
+  </div>
+
+  <!-- SWIM LANES -->
+  <main class="swimlanes" id="swimlanes">
+
+    <!-- LANE: CIUDADANO -->
+    <div class="lane" data-actor="citizen">
+      <div class="lane__header" style="--actor-color: #6366f1">
+        <div class="lane__icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <div>
+          <h2 class="lane__title">Ciudadano / Solicitante</h2>
+          <p class="lane__sub">Presenta documentos firmados digitalmente</p>
+        </div>
+      </div>
+      <div class="lane__steps">
+        <div class="node node--process" id="n-submission">
+          <div class="node__sig">🔏 Firma Digital</div>
+          <h3>Presentación de Solicitud</h3>
+          <p>Sube planos + solicitud firmados con su .p12</p>
+          <div class="node__detail hidden"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONNECTOR -->
+    <div class="lane-connector" id="c-1"><div class="lane-connector__line"></div><div class="lane-connector__arrow">▼</div></div>
+
+    <!-- LANE: SECRETARÍA -->
+    <div class="lane" data-actor="secretary">
+      <div class="lane__header" style="--actor-color: #8b5cf6">
+        <div class="lane__icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        </div>
+        <div>
+          <h2 class="lane__title">Secretaría</h2>
+          <p class="lane__sub">Recepción, verificación y notificaciones</p>
+        </div>
+      </div>
+      <div class="lane__steps">
+        <div class="node node--process" id="n-reception">
+          <div class="node__sig">🔏 Firma Digital</div>
+          <h3>Recepción de Documentos</h3>
+          <p>Firma acta de recepción con su certificado .p12</p>
+          <div class="node__detail hidden"></div>
+        </div>
+        <div class="node__arrow">→</div>
+        <div class="node node--decision" id="n-doc-check">
+          <h3>¿Documentación Completa?</h3>
+          <p>Verifica requisitos formales del trámite</p>
+          <div class="node__detail hidden"></div>
+        </div>
+        <div class="node__arrow">→</div>
+        <div class="node node--terminal node--error hidden" id="n-incomplete">
+          <div class="node__sig">🔏 Firma Digital</div>
+          <h3>Devuelto al Ciudadano</h3>
+          <p>Documentación incompleta — se notifica con firma</p>
+          <div class="node__detail hidden"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONNECTOR -->
+    <div class="lane-connector" id="c-2"><div class="lane-connector__line"></div><div class="lane-connector__arrow">▼</div></div>
+
+    <!-- LANE: TÉCNICO -->
+    <div class="lane" data-actor="technician">
+      <div class="lane__header" style="--actor-color: #10b981">
+        <div class="lane__icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/><line x1="11" y1="8" x2="11" y2="14"/></svg>
+        </div>
+        <div>
+          <h2 class="lane__title">Técnico / Inspector</h2>
+          <p class="lane__sub">Revisión de planos, inspección y dictamen técnico</p>
+        </div>
+      </div>
+      <div class="lane__steps">
+        <div class="node node--process" id="n-plan-review">
+          <div class="node__sig">🔏 Firma Digital</div>
+          <h3>Revisión de Planos</h3>
+          <p>Analiza planos arquitectónicos y estructurales</p>
+          <div class="node__detail hidden"></div>
+        </div>
+        <div class="node__arrow">→</div>
+        <div class="node node--process" id="n-inspection">
+          <div class="node__sig">🔏 Firma Digital</div>
+          <h3>Inspección de Campo</h3>
+          <p>Visita física al predio — firma acta in-situ</p>
+          <div class="node__detail hidden"></div>
+        </div>
+        <div class="node__arrow">→</div>
+        <div class="node node--process" id="n-tech-report">
+          <div class="node__sig">🔏 Firma Digital</div>
+          <h3>Informe Técnico</h3>
+          <p>Genera y firma dictamen de viabilidad</p>
+          <div class="node__detail hidden"></div>
+        </div>
+        <div class="node__arrow">→</div>
+        <div class="node node--decision" id="n-tech-decision">
+          <h3>¿Informe Favorable?</h3>
+          <p>Evalúa cumplimiento de normas de construcción</p>
+          <div class="node__detail hidden"></div>
+        </div>
+        <div class="node node--terminal node--error hidden" id="n-tech-rejected">
+          <div class="node__sig">🔏 Firma Digital</div>
+          <h3>Rechazado Técnicamente</h3>
+          <p>No cumple normas — firma rechazo técnico</p>
+          <div class="node__detail hidden"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONNECTOR -->
+    <div class="lane-connector" id="c-3"><div class="lane-connector__line"></div><div class="lane-connector__arrow">▼</div></div>
+
+    <!-- LANE: DIRECTOR -->
+    <div class="lane" data-actor="director">
+      <div class="lane__header" style="--actor-color: #f59e0b">
+        <div class="lane__icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15l-2 5-1-3H6l2.5-2L7 10l5 3 5-3-1.5 5L18 17h-3l-1 3z"/><circle cx="12" cy="6" r="3"/></svg>
+        </div>
+        <div>
+          <h2 class="lane__title">Director de Planificación</h2>
+          <p class="lane__sub">Aprobación final y firma de resolución</p>
+        </div>
+      </div>
+      <div class="lane__steps">
+        <div class="node node--process" id="n-dir-review">
+          <h3>Revisión del Informe</h3>
+          <p>Evalúa recomendación técnica y documentación</p>
+          <div class="node__detail hidden"></div>
+        </div>
+        <div class="node__arrow">→</div>
+        <div class="node node--decision" id="n-dir-decision">
+          <div class="node__sig">🔏 Firma Digital</div>
+          <h3>¿Aprueba?</h3>
+          <p>Firma resolución de aprobación o rechazo</p>
+          <div class="node__detail hidden"></div>
+        </div>
+        <div class="node node--terminal node--error hidden" id="n-dir-rejected">
+          <div class="node__sig">🔏 Firma Digital</div>
+          <h3>Trámite Rechazado</h3>
+          <p>Director firma resolución de rechazo</p>
+          <div class="node__detail hidden"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONNECTOR -->
+    <div class="lane-connector" id="c-4"><div class="lane-connector__line"></div><div class="lane-connector__arrow">▼</div></div>
+
+    <!-- LANE: SECRETARÍA (Emisión) -->
+    <div class="lane" data-actor="secretary-emit">
+      <div class="lane__header" style="--actor-color: #8b5cf6">
+        <div class="lane__icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22,4 12,14.01 9,11.01"/></svg>
+        </div>
+        <div>
+          <h2 class="lane__title">Secretaría — Emisión</h2>
+          <p class="lane__sub">Emite permiso definitivo y notifica al ciudadano</p>
+        </div>
+      </div>
+      <div class="lane__steps">
+        <div class="node node--process" id="n-permit">
+          <div class="node__sig">🔏 Firma Digital</div>
+          <h3>Emisión de Permiso</h3>
+          <p>Genera y firma el permiso de construcción definitivo</p>
+          <div class="node__detail hidden"></div>
+        </div>
+        <div class="node__arrow">→</div>
+        <div class="node node--process" id="n-notify">
+          <div class="node__sig">🔏 Firma Digital</div>
+          <h3>Notificación</h3>
+          <p>Notifica al ciudadano con documento firmado</p>
+          <div class="node__detail hidden"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONNECTOR -->
+    <div class="lane-connector" id="c-5"><div class="lane-connector__line"></div><div class="lane-connector__arrow">▼</div></div>
+
+    <!-- LANE: BLOCKCHAIN -->
+    <div class="lane" data-actor="blockchain">
+      <div class="lane__header" style="--actor-color: #22d3ee">
+        <div class="lane__icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="8" height="8" rx="1"/><rect x="15" y="4" width="8" height="8" rx="1"/><rect x="8" y="12" width="8" height="8" rx="1"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="5" y1="12" x2="12" y2="12"/><line x1="19" y1="12" x2="12" y2="12"/></svg>
+        </div>
+        <div>
+          <h2 class="lane__title">Blockchain — Registro Inmutable</h2>
+          <p class="lane__sub">Hash SHA-256 del expediente completo (LOPDP compliant)</p>
+        </div>
+      </div>
+      <div class="lane__steps">
+        <div class="node node--blockchain" id="n-blockchain">
+          <h3>Registro en Smart Contract</h3>
+          <p>Hash del expediente + todas las firmas → inmutable</p>
+          <div class="node__detail hidden"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- SIGNATURE COUNTER -->
+  <div class="sig-counter" id="sigCounter">
+    <div class="sig-counter__icon">🔏</div>
+    <div>
+      <div class="sig-counter__value"><span id="sigCount">0</span> / 10</div>
+      <div class="sig-counter__label">Firmas Digitales en el Flujo</div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>Arquitectura Híbrida PKI + Blockchain — Cada transición requiere firma digital electrónica (.p12)</p>
+    <p class="footer__tech">Ley de Comercio Electrónico · LOPDP · NestJS · BullMQ · ethers.js</p>
+  </footer>
+
+  <script src="workflow.js"></script>
+</body>
+</html>
