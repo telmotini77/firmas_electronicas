@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cronograma Interactivo - Proyecto Firmas & Blockchain</title>
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({ startOnLoad: true, theme: 'base', themeVariables: {
+            primaryColor: '#e0f2fe',
+            primaryTextColor: '#0f172a',
+            primaryBorderColor: '#38bdf8',
+            lineColor: '#94a3b8',
+            secondaryColor: '#f1f5f9',
+            tertiaryColor: '#fff'
+        } });
+    </script>
+    <style>
+        body { 
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; 
+            padding: 40px 20px; 
+            background-color: #f8fafc; 
+            color: #1e293b;
+        }
+        h1 { 
+            text-align: center; 
+            color: #0f172a; 
+            margin-bottom: 10px;
+        }
+        p.subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 40px;
+        }
+        .mermaid-container { 
+            background: white; 
+            padding: 30px; 
+            border-radius: 12px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05); 
+            max-width: 1200px;
+            margin: 0 auto;
+            overflow-x: auto; 
+        }
+    </style>
+</head>
+<body>
+    <h1>Cronograma Iterativo y de Mitigación de Riesgos</h1>
+    <p class="subtitle">Enfoque Ágil con Pruebas de Concepto Tempranas e Integración Continua</p>
+    
+    <div class="mermaid-container">
+        <div class="mermaid">
+gantt
+    title Cronograma Iterativo Ágil - Firmas X.509 & Blockchain
+    dateFormat  YYYY-MM-DD
+    axisFormat  %b %d
+
+    section Sprint 1 & 2: PoCs & Base
+    Setup Infra Dev & CI/CD             :a1, 2024-06-01, 14d
+    PoC SENESCYT & Rate Limits          :a2, 2024-06-03, 10d
+    PoC Extracción X.509                :a3, 2024-06-05, 10d
+    PoC Blockchain (Testnet)            :a4, 2024-06-08, 12d
+    Esquema DB (Prisma) Inicial         :a5, 2024-06-15, 10d
+
+    section Sprint 3 & 4: MVP Backend
+    Desarrollo Core PKI                 :b1, 2024-06-25, 20d
+    Módulo SENESCYT Definitivo          :b2, 2024-06-28, 15d
+    Integración Continua (Tests automatizados) :b3, 2024-07-05, 25d
+    
+    section Sprint 5 & 6: Async & Web3
+    Sistema Colas (BullMQ)              :c1, 2024-07-15, 15d
+    Orquestador de Validación           :c2, 2024-07-20, 20d
+    Smart Contract Optimizado           :c3, 2024-07-25, 20d
+    Módulo de Hashing Backend           :c4, 2024-08-01, 15d
+    
+    section Sprint 7 & 8: Auditoría y Lanzamiento
+    Pruebas de Carga                    :d1, 2024-08-15, 14d
+    Auditoría Smart Contracts           :d2, 2024-08-15, 14d
+    Pen Testing General                 :d3, 2024-08-25, 14d
+    Afinamiento Infra & Producción      :d4, 2024-09-05, 10d
+    Go-Live y Monitoreo                 :d5, 2024-09-15, 15d
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,42 @@
+gantt
+    title Cronograma Iterativo Ágil - Proyecto Firmas X.509 y Blockchain (6 Meses)
+    dateFormat  YYYY-MM-DD
+    axisFormat  %d %b %Y
+
+    section Fase 1: Pruebas de Concepto e Infraestructura (Semanas 1-4)
+    Setup de Repositorios y CI/CD Pipeline          :a1, 2024-06-01, 2024-06-14
+    PoC SENESCYT (Conexión API Real y Rate Limits)  :a2, 2024-06-03, 2024-06-12
+    PoC Extracción de Datos X.509                   :a3, 2024-06-05, 2024-06-14
+    PoC Despliegue Smart Contract (Testnet y Gas)   :a4, 2024-06-10, 2024-06-21
+    Diseño de Arquitectura y Esquema de Base de Datos:a5, 2024-06-15, 2024-06-28
+
+    section Fase 2: Desarrollo Core y Base de Datos (Semanas 5-8)
+    Desarrollo Core PKI (Validación, OCSP, CRL)     :b1, 2024-06-24, 2024-07-19
+    Implementación Esquema DB (Prisma)              :b2, 2024-06-26, 2024-07-12
+    Implementación Módulo SENESCYT Definitivo       :b3, 2024-07-01, 2024-07-19
+    Pruebas Automatizadas de Integración (CI/CD)    :b4, 2024-07-08, 2024-07-26
+
+    section Fase 3: Procesamiento Asíncrono (Semanas 9-12)
+    Implementación Sistema de Colas (BullMQ + Redis):c1, 2024-07-22, 2024-08-09
+    Desarrollo del Orquestador Principal (Flujo)    :c2, 2024-07-29, 2024-08-23
+    Módulo de Fallbacks y Reintentos (SENESCYT)     :c3, 2024-08-05, 2024-08-23
+    Integración Continua: Core + Colas + SENESCYT   :c4, 2024-08-12, 2024-08-30
+
+    section Fase 4: Web3 y Blockchain (Semanas 13-16)
+    Desarrollo Smart Contract Optimizado (V1)       :d1, 2024-08-19, 2024-09-13
+    Módulo de Hashing y Anclaje (Backend Blockchain):d2, 2024-08-26, 2024-09-13
+    Auditoría Estática de Smart Contracts           :d3, 2024-09-09, 2024-09-20
+    Integración Backend con Blockchain (Testnet)    :d4, 2024-09-16, 2024-09-27
+
+    section Fase 5: Estabilización y QA (Semanas 17-20)
+    Pruebas de Carga y Estrés (Load Testing)        :e1, 2024-09-23, 2024-10-11
+    Corrección de Cuellos de Botella de Rendimiento :e2, 2024-09-30, 2024-10-18
+    Preparación Entorno Staging Completo            :e3, 2024-10-07, 2024-10-18
+    Simulación de Pico de Validaciones (End-to-End) :e4, 2024-10-14, 2024-10-25
+
+    section Fase 6: Seguridad, Infra y Lanzamiento (Semanas 21-24)
+    Afinamiento de Infraestructura de Producción    :f1, 2024-10-21, 2024-11-08
+    Pruebas de Penetración (Pen Testing General)    :f2, 2024-10-28, 2024-11-15
+    Resolución de Hallazgos Críticos de Seguridad   :f3, 2024-11-04, 2024-11-22
+    Despliegue a Producción (Mainnet y Servidores)  :f4, 2024-11-18, 2024-11-29
+    Monitoreo Post-Despliegue y Soporte Inicial     :f5, 2024-11-25, 2024-12-13
