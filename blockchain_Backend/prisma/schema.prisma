@@ -26,6 +26,7 @@ model User {
   solicitudes          Solicitud[]      @relation("citizenSolicitudes")
   historialSolicitudes HistorialSolicitud[]
   senecytVerifications SignatureVerification[] @relation("senecytVerifier")
+  termsAcceptances     TermsAcceptance[]
   
   @@map("user")
   @@index([email])
@@ -244,4 +245,23 @@ model PaymentOrder {
   solicitud     Solicitud  @relation(fields: [solicitudId], references: [id], onDelete: Cascade)
 
   @@map("payment_order")
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TÉRMINOS Y CONDICIONES (GOBERNANZA LEGAL)
+// ═══════════════════════════════════════════════════════════════
+
+model TermsAcceptance {
+  id          String   @id @default(cuid())
+  userId      String
+  version     String   // "2.0"
+  ipAddress   String?
+  userAgent   String?
+  acceptedAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, version])
+  @@index([userId])
+  @@map("terms_acceptance")
 }

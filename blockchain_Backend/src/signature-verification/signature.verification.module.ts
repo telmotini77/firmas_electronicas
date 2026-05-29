@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common';
 import { SignatureVerificationController } from './signature.verification.controller';
 import { SignatureVerificationService } from './signature.verification.service';
-import { PkiValidationModule } from '../pki_validation/pki.validation.module';
-import { CompetencyValidationModule } from '../competency_validation/competency.validation.module';
+import { PkiValidationModule } from '../pki-validation/pki.validation.module';
+import { CompetencyValidationModule } from '../competency-validation/competency.validation.module';
 import { HashingModule } from '../hashing/hashing.module';
 import { BlockchainModule } from '../blockchain/blockchain.module';
-import { LegalGovernanceModule } from '../legal_governance/legal.governance.module';
+import { LegalGovernanceModule } from '../legal-governance/legal.governance.module';
 
 /**
  * SignatureVerificationModule — Módulo principal del pipeline de verificación.

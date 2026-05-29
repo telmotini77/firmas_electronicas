@@ -14,7 +14,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { LegalGovernanceGuard } from '../legal_governance/legal.governance.guard';
+
 import { SignatureVerificationService } from './signature.verification.service';
 import { VerifyDocumentDto } from './dto/verify.document.dto';
 
@@ -51,7 +51,6 @@ export class SignatureVerificationController {
    *   → El cliente no debe esperar la confirmación blockchain (puede tardar segundos).
    */
   @Post('verify')
-  @UseGuards(LegalGovernanceGuard)
   @UseInterceptors(FileInterceptor('file'))
   @HttpCode(HttpStatus.ACCEPTED)
   async verifyDocument(

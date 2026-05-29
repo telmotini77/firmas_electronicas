@@ -180,6 +180,9 @@ function updateUIForRole() {
   const actionGroupId = roleMap[currentRole];
   if (actionGroupId) showElement(actionGroupId);
 
+  // Check T&C status
+  checkTermsStatus();
+
   log(`Interfaz actualizada para rol: ${currentRole}`, 'info');
 }
 
@@ -713,3 +716,39 @@ document.addEventListener('DOMContentLoaded', () => {
   log('Haz clic en "Probar Conexión" o selecciona un usuario rápido', 'info');
   testConnection();
 });
+
+// ─── Términos y Condiciones ──────────────────────────────────────
+async function checkTermsStatus() {
+  try {
+    const res = await apiCall('GET', '/terms/status');
+    if (!res.hasAcceptedCurrentVersion) {
+      showElement('terms-status-container');
+    } else {
+      hideElement('terms-status-container');
+    }
+  } catch (e) {
+    log(`✗ Error verificando T&C: ${e.message}`, 'error');
+  }
+}
+
+async function mostrarTerminos() {
+  try {
+    // '/terms/current' is public, but let's just call it
+    const res = await apiCall('GET', '/terms/current');
+    document.getElementById('terms-content').textContent = res.content;
+    openModal('modal-terms');
+  } catch (e) {
+    log(`✗ Error cargando T&C: ${e.message}`, 'error');
+  }
+}
+
+async function aceptarTerminos() {
+  try {
+    await apiCall('POST', '/terms/accept');
+    log('✓ Términos y Condiciones aceptados', 'success');
+    closeModal('modal-terms');
+    hideElement('terms-status-container');
+  } catch (e) {
+    log(`✗ Error aceptando T&C: ${e.message}`, 'error');
+  }
+}

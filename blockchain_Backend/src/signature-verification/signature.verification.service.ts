@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service';
-import { PkiValidationService } from '../pki_validation/pki.validation.service';
-import { CompetencyValidationService } from '../competency_validation/competency.validation.service';
+import { PkiValidationService } from '../pki-validation/pki.validation.service';
+import { CompetencyValidationService } from '../competency-validation/competency.validation.service';
 import { HashingService } from '../hashing/hashing.service';
 import { BlockchainQueueProducer } from '../blockchain/blockchain.queue.producer';
 import { DocumentStatus, ProfessionalTitle } from '../common/enums';

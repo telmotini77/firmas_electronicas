@@ -7,11 +7,12 @@ import { AppService } from './app.service';
 import { DatabaseModule } from './database/database.module';
 import { UsersModule } from './modules/users/users.module';
 import { StorageModule } from './modules/storage/storage.module';
-import { SignatureVerificationModule } from './signature_verification/signature.verification.module';
+import { SignatureVerificationModule } from './signature-verification/signature.verification.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { IpfsModule } from './modules/ipfs/ipfs.module';
 import { PaymentsModule } from './modules/payments/payments.module';
 import { SolicitudesModule } from './modules/solicitudes/solicitudes.module';
+import { LegalGovernanceModule } from './legal-governance/legal.governance.module';
 
 @Module({
   imports: [
@@ -39,6 +40,7 @@ import { SolicitudesModule } from './modules/solicitudes/solicitudes.module';
     IpfsModule,
     PaymentsModule,
     SolicitudesModule,
+    LegalGovernanceModule,
   ],
   controllers: [AppController],
   providers: [AppService],

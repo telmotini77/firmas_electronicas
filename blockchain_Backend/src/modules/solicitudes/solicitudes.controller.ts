@@ -3,10 +3,11 @@ import { FileFieldsInterceptor } from '@nestjs/platform-express';
 import { SolicitudesService } from './solicitudes.service';
 import { JwtAuthGuard } from 'src/infrastructure/http/auth/jwt-auth.guard';
 import type { Request } from 'express';
-import { SignatureVerificationService } from '../../signature_verification/signature.verification.service';
+import { SignatureVerificationService } from '../../signature-verification/signature.verification.service';
 import { ProfessionalTitle } from '../../common/enums';
 import { PrismaService } from '../../database/prisma.service';
 import { IpfsService } from '../ipfs/ipfs.service';
+import { LegalGovernanceGuard } from '../../legal-governance/legal.governance.guard';
 
 @Controller('solicitudes')
 @UseGuards(JwtAuthGuard)
@@ -19,6 +20,7 @@ export class SolicitudesController {
   ) {}
 
   @Post()
+  @UseGuards(LegalGovernanceGuard)
   async create(@Req() req: Request, @Body() body: any) {
     const user = (req as any).user;
     return this.solicitudesService.create(user.sub, body);
@@ -42,6 +44,7 @@ export class SolicitudesController {
 
   // ─── Enviar solicitud (Pipeline PKI + Blockchain) ────────────────────────────
   @Post(':id/enviar')
+  @UseGuards(LegalGovernanceGuard)
   async enviarSolicitud(@Param('id') id: string, @Req() req: Request) {
     const user = (req as any).user;
 
