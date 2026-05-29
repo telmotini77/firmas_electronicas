@@ -1,0 +1,80 @@
+{
+  "info": {
+    "name": "GAD Cañar - Blockchain Signature Verification",
+    "description": "Colección para probar el pipeline de verificación de firmas electrónicas, validación SENECYT y registro asíncrono en Blockchain mediante BullMQ.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Verificar Documento (Inicia Pipeline)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "x-tos-version",
+            "value": "2.0",
+            "description": "Versión requerida de Términos y Condiciones",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": [],
+              "description": "El documento PDF firmado electrónicamente"
+            },
+            {
+              "key": "tramiteId",
+              "value": "TRAMITE-12345",
+              "type": "text",
+              "description": "ID único del trámite en el GAD"
+            },
+            {
+              "key": "requiredTitle",
+              "value": "ARCHITECT",
+              "type": "text",
+              "description": "Título profesional requerido (ej: ARCHITECT, CIVIL_ENGINEER, LAWYER)"
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://localhost:3000/signature-verification/verify",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "signature-verification",
+            "verify"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "2. Consultar Estado del Trámite",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/signature-verification/status/TRAMITE-12345",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "signature-verification",
+            "status",
+            "TRAMITE-12345"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}

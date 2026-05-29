@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GAD Cañar — Panel de Pruebas Backend</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- ═══════════ HEADER ═══════════ -->
+  <header id="app-header">
+    <div class="header-left">
+      <div class="logo-icon">🏛️</div>
+      <div>
+        <h1>GAD Municipal de Cañar</h1>
+        <p class="subtitle">Panel de Pruebas — Backend Fusionado</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div id="connection-status" class="status-badge offline">
+        <span class="dot"></span>
+        <span class="label">Desconectado</span>
+      </div>
+      <div id="user-info" class="user-info hidden">
+        <span id="user-name"></span>
+        <span id="user-role" class="role-badge"></span>
+        <button id="btn-logout" class="btn btn-sm btn-ghost" onclick="logout()">Salir</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══════════ MAIN LAYOUT ═══════════ -->
+  <main id="app-main">
+    <!-- PANEL 1: Conexión + Login -->
+    <section id="panel-auth" class="panel">
+      <div class="panel-header">
+        <h2>🔐 Autenticación</h2>
+      </div>
+      <div class="panel-body">
+        <div class="input-group">
+          <label>URL del Backend</label>
+          <input type="text" id="input-api-url" value="http://localhost:3000" placeholder="http://localhost:3000">
+          <button class="btn btn-primary btn-sm" onclick="testConnection()">Probar Conexión</button>
+        </div>
+        <hr>
+        <p class="section-label">Cuentas de Prueba (seed)</p>
+        <div class="quick-login-grid">
+          <button class="quick-login-btn ciudadano" onclick="quickLogin('ciudadano@gad.gob.ec','secreta123')">
+            <span class="ql-icon">👤</span>
+            <span class="ql-role">Ciudadano</span>
+            <span class="ql-email">ciudadano@gad.gob.ec</span>
+          </button>
+          <button class="quick-login-btn secretaria" onclick="quickLogin('secretaria@gad.gob.ec','secreta123')">
+            <span class="ql-icon">📋</span>
+            <span class="ql-role">Secretaria</span>
+            <span class="ql-email">secretaria@gad.gob.ec</span>
+          </button>
+          <button class="quick-login-btn tecnico" onclick="quickLogin('tecnico@gad.gob.ec','secreta123')">
+            <span class="ql-icon">🔧</span>
+            <span class="ql-role">Técnico</span>
+            <span class="ql-email">tecnico@gad.gob.ec</span>
+          </button>
+          <button class="quick-login-btn director" onclick="quickLogin('director@gad.gob.ec','secreta123')">
+            <span class="ql-icon">👔</span>
+            <span class="ql-role">Director</span>
+            <span class="ql-email">director@gad.gob.ec</span>
+          </button>
+        </div>
+        <hr>
+        <p class="section-label">Login Manual</p>
+        <div class="login-form">
+          <input type="email" id="input-email" placeholder="Email">
+          <input type="password" id="input-password" placeholder="Contraseña">
+          <button class="btn btn-primary" onclick="manualLogin()">Iniciar Sesión</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 2: Acciones del flujo -->
+    <section id="panel-actions" class="panel hidden">
+      <div class="panel-header">
+        <h2>⚡ Acciones</h2>
+        <span id="active-role-label" class="role-badge"></span>
+      </div>
+      <div class="panel-body">
+        <!-- Ciudadano Actions -->
+        <div id="actions-ciudadano" class="action-group hidden">
+          <h3>Portal Ciudadano</h3>
+          <button class="btn btn-action" onclick="crearSolicitud()">
+            📝 Crear Solicitud (BORRADOR)
+          </button>
+          <button class="btn btn-action" onclick="subirPDF()">
+            📎 Subir PDF Firmado
+          </button>
+          <input type="file" id="input-pdf" accept="application/pdf" class="hidden" onchange="handlePDFUpload(event)">
+          <button class="btn btn-action" onclick="enviarSolicitud()">
+            🚀 Enviar Solicitud (Pipeline PKI + Blockchain)
+          </button>
+          <button class="btn btn-action" onclick="descargarOrdenPago()">
+            💳 Descargar Orden de Pago (PDF)
+          </button>
+          <button class="btn btn-action" onclick="verMisSolicitudes()">
+            📂 Ver Mis Solicitudes
+          </button>
+        </div>
+
+        <!-- Secretaria Actions -->
+        <div id="actions-secretaria" class="action-group hidden">
+          <h3>Portal Secretaría</h3>
+          <button class="btn btn-action" onclick="listarBandeja('PENDIENTE_SECRETARIA')">
+            📥 Ver Bandeja (Pendientes)
+          </button>
+          <button class="btn btn-action btn-approve" onclick="dictamenSecretaria(true)">
+            ✅ Aprobar Solicitud → Técnico
+          </button>
+          <button class="btn btn-action btn-reject" onclick="dictamenSecretaria(false)">
+            🔄 Devolver con Observaciones
+          </button>
+          <button class="btn btn-action" onclick="verificarSenecytManual()">
+            🎓 Verificación Manual SENECYT
+          </button>
+        </div>
+
+        <!-- Tecnico Actions -->
+        <div id="actions-tecnico" class="action-group hidden">
+          <h3>Portal Técnico</h3>
+          <button class="btn btn-action" onclick="listarBandeja('PENDIENTE_TECNICO')">
+            📥 Ver Bandeja Técnica
+          </button>
+          <button class="btn btn-action btn-approve" onclick="resolverTecnico('APROBADO')">
+            ✅ Dictamen Favorable → Pago
+          </button>
+          <button class="btn btn-action btn-reject" onclick="resolverTecnico('NEGADO')">
+            ❌ Denegar Solicitud
+          </button>
+        </div>
+
+        <!-- Director Actions -->
+        <div id="actions-director" class="action-group hidden">
+          <h3>Portal Director / Financiero</h3>
+          <button class="btn btn-action" onclick="listarBandeja('PAGO_PENDIENTE')">
+            💰 Ver Cobros Pendientes
+          </button>
+          <button class="btn btn-action btn-approve" onclick="marcarPagado()">
+            💵 Confirmar Pago → APROBADO
+          </button>
+          <button class="btn btn-action" onclick="listarTodas()">
+            📊 Ver Todas las Solicitudes
+          </button>
+        </div>
+
+        <!-- Common Actions -->
+        <hr>
+        <h3>Consultas</h3>
+        <div class="input-group inline">
+          <input type="text" id="input-solicitud-id" placeholder="ID de Solicitud">
+          <button class="btn btn-sm btn-primary" onclick="verDetalleSolicitud()">Ver Detalle</button>
+        </div>
+        <button class="btn btn-action" onclick="listarTodas()">📋 Listar Todas las Solicitudes</button>
+        <button class="btn btn-action" onclick="ejecutarFlujoE2E()">🏁 Ejecutar Flujo E2E Automático</button>
+      </div>
+    </section>
+
+    <!-- PANEL 3: Consola de resultados -->
+    <section id="panel-console" class="panel">
+      <div class="panel-header">
+        <h2>📟 Consola</h2>
+        <button class="btn btn-sm btn-ghost" onclick="clearConsole()">Limpiar</button>
+      </div>
+      <div class="panel-body console-body">
+        <div id="console-output">
+          <div class="log-entry info">
+            <span class="log-time">--:--:--</span>
+            <span class="log-msg">Panel de pruebas listo. Conecta al backend para comenzar.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 4: Visor de datos -->
+    <section id="panel-data" class="panel">
+      <div class="panel-header">
+        <h2>📊 Datos</h2>
+        <div>
+          <button class="btn btn-sm btn-ghost" onclick="toggleDataView('table')">Tabla</button>
+          <button class="btn btn-sm btn-ghost" onclick="toggleDataView('json')">JSON</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div id="data-view-table"></div>
+        <pre id="data-view-json" class="hidden"></pre>
+      </div>
+    </section>
+  </main>
+
+  <!-- ═══════════ MODAL: Crear Solicitud ═══════════ -->
+  <div id="modal-crear" class="modal-overlay hidden">
+    <div class="modal">
+      <h3>📝 Nueva Solicitud</h3>
+      <div class="form-group">
+        <label>Tipo de Trámite</label>
+        <select id="crear-tipo">
+          <option value="PERMISO_CONSTRUCCION">Permiso de Construcción</option>
+          <option value="LINEA_FABRICAS">Línea de Fábricas</option>
+          <option value="APROBACION_PLANOS">Aprobación de Planos</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Ubicación</label>
+        <input type="text" id="crear-ubicacion" value="Urbanización El Retiro">
+      </div>
+      <div class="form-group">
+        <label>Dirección</label>
+        <input type="text" id="crear-direccion" value="Calle Bolívar y Sucre, Cañar">
+      </div>
+      <div class="form-group">
+        <label>Área (m²)</label>
+        <input type="number" id="crear-area" value="250">
+      </div>
+      <div class="form-group">
+        <label>Descripción</label>
+        <textarea id="crear-descripcion">Terreno residencial para construcción</textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal('modal-crear')">Cancelar</button>
+        <button class="btn btn-primary" onclick="submitCrearSolicitud()">Crear Solicitud</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ MODAL: Observaciones ═══════════ -->
+  <div id="modal-observaciones" class="modal-overlay hidden">
+    <div class="modal">
+      <h3>📝 Observaciones</h3>
+      <div class="form-group">
+        <label>Comentario / Observaciones</label>
+        <textarea id="input-observaciones" rows="4" placeholder="Ingrese las observaciones..."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal('modal-observaciones')">Cancelar</button>
+        <button class="btn btn-primary" id="btn-submit-observaciones">Enviar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

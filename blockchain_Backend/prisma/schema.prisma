@@ -1,0 +1,247 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Usuario
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  lastname  String
+  password  String
+  email     String   @unique
+  direction String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  permissions         UserPermission[]
+  roleAssignments     UserRole[]
+  assignedRoles       RoleAssignment[] @relation("assignedTo")
+  roleAssignmentsGiven RoleAssignment[] @relation("assignedBy")
+  
+  solicitudes          Solicitud[]      @relation("citizenSolicitudes")
+  historialSolicitudes HistorialSolicitud[]
+  senecytVerifications SignatureVerification[] @relation("senecytVerifier")
+  
+  @@map("user")
+  @@index([email])
+}
+
+// Permiso
+model Permission {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  users UserPermission[]
+  roles RolePermission[]
+
+  @@map("permission")
+}
+
+// Rol
+model Role {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  permissions      RolePermission[]
+  users            UserRole[]
+  roleAssignments  RoleAssignment[]
+
+  @@map("role")
+}
+
+// Permisos de usuario
+model UserPermission {
+  userId       String
+  permissionId String
+  createdAt    DateTime @default(now())
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([userId, permissionId])
+  @@map("user_permission")
+}
+
+// Permisos de rol
+model RolePermission {
+  roleId       String
+  permissionId String
+  createdAt    DateTime @default(now())
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permission")
+}
+
+// Asignación de roles a usuarios
+model UserRole {
+  userId    String
+  roleId    String
+  createdAt DateTime @default(now())
+
+  user User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role  @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@map("user_role")
+}
+
+// Auditoría de asignación de roles
+model RoleAssignment {
+  id          String   @id @default(cuid())
+  userId      String
+  roleId      String
+  assignedById String
+  assignedAt  DateTime @default(now())
+
+  user      User @relation("assignedTo", fields: [userId], references: [id], onDelete: Cascade)
+  role      Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  assignedBy User @relation("assignedBy", fields: [assignedById], references: [id], onDelete: Cascade)
+
+  @@map("role_assignments")
+  @@index([userId])
+  @@index([roleId])
+  @@index([assignedById])
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MODELOS DE VERIFICACIÓN DE FIRMAS ELECTRÓNICAS
+// Componente: Verificación de Firmas y Registro en Blockchain
+// ═══════════════════════════════════════════════════════════════
+
+// Registro principal de cada verificación de firma de un trámite
+model SignatureVerification {
+  id                String   @id @default(cuid())
+  solicitudId       String
+  signerName        String
+  certificateIssuer String
+  professionalTitle String?
+  documentHash      String
+  userHash          String
+  processHash       String   @unique
+  status            String   @default("PENDING")
+  blockchainTxHash  String?
+  blockNumber       Int?
+  blockTimestamp    DateTime?
+  
+  // NUEVO: Verificación manual SENECYT
+  senecytVerified     Boolean   @default(false)
+  senecytVerifiedAt   DateTime?
+  senecytVerifiedById String?
+
+  verifiedAt        DateTime @default(now())
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  logs              VerificationLog[]
+  senecytVerifier   User?             @relation("senecytVerifier", fields: [senecytVerifiedById], references: [id])
+
+  @@index([solicitudId])
+  @@index([processHash])
+  @@index([status])
+  @@map("signature_verification")
+}
+
+// Log auditado de cada etapa del pipeline de verificación
+model VerificationLog {
+  id             String   @id @default(cuid())
+  verificationId String
+  stage          String   // PKI_VALIDATION, COMPETENCY_CHECK, HASHING, BLOCKCHAIN_QUEUE
+  status         String   // SUCCESS, FAILURE, SKIPPED
+  message        String?
+  metadata       Json?
+  executedAt     DateTime @default(now())
+
+  verification SignatureVerification @relation(fields: [verificationId], references: [id], onDelete: Cascade)
+
+  @@index([verificationId])
+  @@index([stage])
+  @@map("verification_log")
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MOTOR DE FLUJOS (WORKFLOW) Y TRÁMITES
+// ═══════════════════════════════════════════════════════════════
+
+model Solicitud {
+  id            String   @id @default(cuid())
+  ciudadanoId   String
+  tipoTramite   String   // 'PERMISO_CONSTRUCCION', 'LINEA_FABRICAS', 'APROBACION_PLANOS'
+  estado        String   @default("BORRADOR") // BORRADOR, PENDIENTE_SECRETARIA, OBSERVADO, PENDIENTE_TECNICO, INSPECCION, PAGO_PENDIENTE, APROBADO, NEGADO
+  predio        Json?    // { claveCatastral, direccion, area, zona }
+  inspeccion    Json?    // { fecha, tecnico, fotos[], comentarios }
+  resolucion    Json?    // { comentarios, montoPago, rubros[], fechaResolucion }
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  ciudadano     User                 @relation("citizenSolicitudes", fields: [ciudadanoId], references: [id])
+  anexos        Anexo[]
+  historial     HistorialSolicitud[]
+  paymentOrder  PaymentOrder?
+
+  @@index([ciudadanoId])
+  @@index([estado])
+  @@map("solicitud")
+}
+
+model Anexo {
+  id          String   @id @default(cuid())
+  solicitudId String
+  nombre      String
+  tipo        String
+  url         String   // URL o IPFS CID
+  createdAt   DateTime @default(now())
+
+  solicitud   Solicitud @relation(fields: [solicitudId], references: [id], onDelete: Cascade)
+
+  @@index([solicitudId])
+  @@map("anexo")
+}
+
+model HistorialSolicitud {
+  id             String   @id @default(cuid())
+  solicitudId    String
+  responsableId  String
+  estadoAnterior String?
+  estadoNuevo    String
+  comentario     String?
+  createdAt      DateTime @default(now())
+
+  solicitud      Solicitud @relation(fields: [solicitudId], references: [id], onDelete: Cascade)
+  responsable    User      @relation(fields: [responsableId], references: [id])
+
+  @@index([solicitudId])
+  @@index([responsableId])
+  @@map("historial_solicitud")
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ÓRDENES DE PAGO
+// ═══════════════════════════════════════════════════════════════
+
+model PaymentOrder {
+  id            String   @id @default(cuid())
+  solicitudId   String   @unique
+  referenceCode String   @unique // Código para el banco/cooperativa
+  amount        Decimal
+  status        String   @default("PENDING") // PENDING, PAID, EXPIRED
+  issuedAt      DateTime @default(now())
+  paidAt        DateTime?
+
+  solicitud     Solicitud  @relation(fields: [solicitudId], references: [id], onDelete: Cascade)
+
+  @@map("payment_order")
+}
